@@ -5,7 +5,7 @@ export INFRAI_API_KEY="your-key"
 ./run-local.sh
 ```
 
-This service keeps checkout operators, fulfillment staff, receipt processors, and customer-support clients on one workspace channel. Infrai supplies the presence and publish calls through one API key; the browser gets a short-lived realtime token and never sees that server credential. The integration is plain REST, so the Go binary has no SDK dependency.
+This service keeps checkout operators, fulfillment staff, receipt processors, and customer-support clients on one workspace channel. Infrai supplies the presence and publish calls through one API key; the browser receives a short-lived realtime token and never receives that server credential. The integration is plain REST, so the Go binary has no SDK dependency.
 
 ## Send an order transition
 
@@ -37,7 +37,7 @@ curl http://localhost:8080/realtime-token \
   -d '{"client_id":"operator-8","account_id":"shop-4"}'
 ```
 
-The server creates the account channel before its first publish. It decodes the Infrai envelope before interpreting the HTTP status. Business rejections keep their client status, while rate limits honor `Retry-After` and use bounded exponential backoff. Channel setup, publish, and token requests carry stable idempotency keys derived from their business inputs.
+The server creates the account channel before its first publish. It decodes the Infrai envelope before interpreting the HTTP status. Business rejections retain their client status, while rate limits honor `Retry-After` and use bounded exponential backoff. Channel setup, publish, and token requests carry stable idempotency keys derived from their business inputs.
 
 ## Verify the decision
 
@@ -65,3 +65,8 @@ The snippet above stays copy-paste simple. Before you ship, a few **required** s
 
 **Checkout Workspace Presence: Realtime**
 - **Checkout Workspace Presence:** Mint **short-lived client tokens server-side** (`POST /v1/realtime/token/issue`); never ship your project key to the browser.
+
+## FAQ
+
+**Do I need anything besides `INFRAI_API_KEY`?**  
+No — `go run .` and the key. `infrai_client.go` wraps `realtime.channel.create` in an ordinary HTTPS request, so there is no SDK to install or keep in sync. For a commerce workspace presence example that is the entire dependency story.
